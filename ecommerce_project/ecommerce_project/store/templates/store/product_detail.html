@@ -1,0 +1,34 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+    <a href="{% url 'store:product_list' %}" style="color: #3498db; text-decoration: none;">← Назад к каталогу</a>
+
+    <div class="detail" style="margin-top: 20px;">
+        <h2>{{ product.name }}</h2>
+        <p class="category">Категория: {{ product.category.name }}</p>
+        <p class="price">{{ product.price }} руб.</p>
+        <p>{{ product.description|default:"Описание отсутствует." }}</p>
+        <p style="color: #7f8c8d;">В наличии: {{ product.stock }} шт.</p>
+        <p style="color: #95a5a6;">👁️ Просмотров: {{ product.views_count }}</p>
+        <p style="color: #bdc3c7; font-size: 12px;">Добавлен: {{ product.created_at|date:"d.m.Y" }}</p>
+    </div>
+
+    <!-- Похожие товары из MongoDB -->
+    {% if related_mongo %}
+        <h2 class="section-title">
+            🔗 Похожие товары
+            <span class="cache-badge cache-redis">из MongoDB</span>
+        </h2>
+        <div class="product-grid">
+            {% for product in related_mongo %}
+                <div class="product-card">
+                    <h3>{{ product.name }}</h3>
+                    <p class="price">{{ product.price }} руб.</p>
+                    <p class="views">👁️ {{ product.views_count }} просмотров</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

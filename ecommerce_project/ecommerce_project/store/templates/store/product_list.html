@@ -1,0 +1,62 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Каталог товаров{% endblock %}
+
+{% block content %}
+    <!-- Популярные товары (из Redis) -->
+    <div class="card popular">
+        <h2>
+            🔥 Популярные товары
+            <span class="cache-badge cache-redis">Redis Cache</span>
+            <span style="font-size: 14px; color: #666;"> — {{ cache_status }}</span>
+        </h2>
+
+        {% if popular_products %}
+            <div class="product-grid">
+                {% for product in popular_products %}
+                    <div class="product-card">
+                        <h3>{{ product.name }}</h3>
+                        <p class="category">{{ product.category }}</p>
+                        <p class="price">{{ product.price }} руб.</p>
+                        <p class="views">👁️ {{ product.views }} просмотров</p>
+                        <a href="{% url 'store:product_detail' product.slug %}" class="btn">Подробнее</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Популярных товаров пока нет. Посмотрите товары ниже!</p>
+        {% endif %}
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'store:product_add' %}" class="btn" style="background: #27ae60;">➕ Добавить товар</a>
+    </div>
+
+<!-- Все товары (из MySQL) -->
+    <h2 class="section-title">
+        📦 Все товары
+        <span class="cache-badge cache-mysql">MySQL</span>
+    </h2>
+
+    {% if all_products %}
+        <div class="product-grid">
+            {% for product in all_products %}
+                <div class="product-card">
+                    <h3>{{ product.name }}</h3>
+                    <p class="category">{{ product.category.name }}</p>
+                    <p class="price">{{ product.price }} руб.</p>
+                    <p class="views">👁️ {{ product.views_count }} просмотров</p>
+                    <a href="{% url 'store:product_detail' product.slug %}" class="btn">Подробнее</a>
+                    <a href="{% url 'store:product_delete' product.slug %}"
+                       class="btn"
+                       style="background: #dc3545; font-size: 12px;"
+                       onclick="return confirm('Удалить этот товар?')">
+                       🗑️ Удалить
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Товаров пока нет. Создайте их в админке!</p>
+    {% endif %}
+{% endblock %}
